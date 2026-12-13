@@ -163,11 +163,18 @@ $('#signin-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const errEl = $('#signin-error');
   errEl.hidden = true;
-  const res = await fetch('/api/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ passcode: $('#passcode').value }),
-  });
+  let res;
+  try {
+    res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ passcode: $('#passcode').value }),
+    });
+  } catch {
+    errEl.textContent = 'Could not reach the hub. Check your connection.';
+    errEl.hidden = false;
+    return;
+  }
   if (res.ok) { $('#passcode').value = ''; load(); return; }
   errEl.textContent = res.status === 401 ? 'That passcode is not right.' : 'Sign-in is not available right now.';
   errEl.hidden = false;
@@ -191,9 +198,12 @@ $('#tool-filter').addEventListener('click', (e) => {
     const t = chip.dataset.tool;
     state.tools.has(t) ? state.tools.delete(t) : state.tools.add(t);
   }
+  // The chips are re-rendered, so put keyboard focus back on the one that was pressed.
+  const sel = chip.hasAttribute('data-all') ? '[data-all]' : `[data-tool="${CSS.escape(chip.dataset.tool)}"]`;
   state.feedLimit = FEED_PAGE;
   renderFilters();
   renderFeed();
+  $('#tool-filter').querySelector(sel)?.focus();
 });
 
 $('#area-filter').addEventListener('change', (e) => {
@@ -204,8 +214,12 @@ $('#area-filter').addEventListener('change', (e) => {
 
 document.addEventListener('click', (e) => {
   if (!e.target.closest('.more')) return;
+  const before = state.feedLimit;
   state.feedLimit += FEED_PAGE;
   renderFeed();
+  // The button is replaced, so move focus to the first newly shown item.
+  const first = $('#feed').children[before];
+  if (first) { first.tabIndex = -1; first.focus(); }
 });
 
 // Keep it fresh while open; refresh immediately when the app comes back to the foreground.

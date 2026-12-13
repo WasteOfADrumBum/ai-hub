@@ -10,7 +10,7 @@ export default async function handler(req, res) {
 
   let body = {};
   try { body = await readJson(req); } catch { /* treated as a wrong passcode */ }
-  if (!checkPasscode(body.passcode)) {
+  if (!checkPasscode(body?.passcode)) {
     await new Promise((r) => setTimeout(r, 600)); // slow down guessing
     return send(res, 401, { error: 'wrong' });
   }
