@@ -10,6 +10,7 @@
   --danger: #b91c1c;
   --danger-bg: #fee2e2;
   --accent: #4f46e5;
+  --on-accent: #ffffff;
 
   --grok: #6d28d9;
   --chatgpt: #065f46;
@@ -35,6 +36,7 @@
     --danger: #f87171;
     --danger-bg: #3b1212;
     --accent: #818cf8;
+    --on-accent: #0f1117;
 
     --grok: #a78bfa;
     --chatgpt: #34d399;
@@ -185,7 +187,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 16px; }
 .signin h2 { font-size: 1.1rem; text-transform: none; letter-spacing: 0; color: var(--text); margin: 0; }
 .signin p { margin: 0; }
 .signin input { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); font-size: 16px; }
-.primary { padding: 12px; border-radius: 10px; border: 0; background: var(--accent); color: #fff; font-weight: 650; cursor: pointer; }
+.primary { padding: 12px; border-radius: 10px; border: 0; background: var(--accent); color: var(--on-accent); font-weight: 650; cursor: pointer; }
 .error { color: var(--danger); }
 .banner { margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: var(--danger-bg); }
 
