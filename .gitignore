@@ -4,3 +4,6 @@ node_modules/
 *.json.key
 service-account*.json
 .vercel
+
+# ModsPack reports (CI uploads them as an artifact)
+.modspack/reports/
