@@ -19,7 +19,7 @@ export default async function handler(req, res) {
   try {
     return send(res, 200, buildHub(await readTabs(TABS), { mode: 'live' }));
   } catch (err) {
-    console.error(err);
-    return send(res, 502, { error: err.message });
+    console.error(err); // details stay in the function log
+    return send(res, 502, { error: 'upstream' });
   }
 }

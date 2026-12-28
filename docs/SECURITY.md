@@ -10,7 +10,7 @@ There is no root `SECURITY.md` yet. Report a vulnerability privately through Git
 
 - Static PWA in `public/` plus two Vercel functions (`api/hub.js`, `api/login.js`) and shared code in `lib/`. Hosted on Vercel at https://ai-hub-sage-nine.vercel.app. No database, no npm dependencies.
 - `api/hub.js` reads the Feed, Handoffs and Owners tabs of the "AI Hub" Google Sheet with a Google service account (`spreadsheets.readonly`), using a JWT signed with `node:crypto` (`lib/sheets.js`).
-- Access is a single passcode (`HUB_PASSCODE`) that sets a signed, HttpOnly session cookie (`lib/auth.js`).
+- Access is a single passcode (`HUB_PASSCODE`) that sets a signed, HttpOnly session cookie (`lib/auth.js`). Wrong tries are rate limited per address and per instance (`lib/ratelimit.js`).
 - The Sheet is written by the owner's AI tools (Grok, ChatGPT, Claude, Muse, Codex), so its text is AI-generated and untrusted.
 
 ## Assets
@@ -19,7 +19,7 @@ There is no root `SECURITY.md` yet. Report a vulnerability privately through Git
 | --- | --- |
 | Sheet contents (feed summaries, handoff notes, owners) | Describe the owner's projects, plans and personal work across tools |
 | Service account key (`GOOGLE_SERVICE_ACCOUNT_JSON`) | Reads the Sheet, and anything else shared with that account |
-| `HUB_PASSCODE` and session cookies | The only gate in front of live data |
+| `HUB_PASSCODE`, `HUB_SESSION_SECRET` and session cookies | The only gate in front of live data |
 
 ## Actors
 
@@ -42,23 +42,24 @@ There is no root `SECURITY.md` yet. Report a vulnerability privately through Git
 | Threat | Control | Enforced in | Status |
 | --- | --- | --- | --- |
 | Real data served without auth | No passcode set means sample data only; live data only with a valid session | `api/hub.js`, `lib/auth.js` | in place |
-| Passcode or session brute force | Constant-time passcode compare, delay on a wrong passcode, HMAC-signed cookie with expiry | `lib/auth.js`, `api/login.js` | partial (hardening tracked) |
+| Passcode or session brute force | Constant-time passcode compare, delay on a wrong passcode, 5 wrong tries per address and 50 per instance per 15 minutes then 429, HMAC-signed cookie with expiry | `lib/auth.js`, `lib/ratelimit.js`, `api/login.js` | partial (limits are per warm instance, not global) |
+| Offline passcode guessing from a stolen cookie | Cookie key from `HUB_SESSION_SECRET` (32+ chars) mixed with the passcode | `lib/auth.js` | in place once the secret is set in Vercel; falls back to a passcode-only key without it |
 | Session cookie theft | HttpOnly, Secure (except localhost), SameSite=Lax, 30-day expiry; rotating the passcode signs everyone out | `lib/auth.js` | partial (no per-session revoke) |
 | XSS from Sheet text (including AI-written, injected content) | `esc()` on every value before `innerHTML`; only `http(s)` links, opened with `rel="noopener noreferrer"` | `public/app.js`, `lib/hub.js` | in place |
-| Script injection if escaping is missed | Content-Security-Policy header | `vercel.json` | planned (no CSP today) |
+| Script injection if escaping is missed | Content-Security-Policy: `'self'` only for scripts, styles and requests, `object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'` | `vercel.json` | in place |
 | Account or card numbers pasted into the Sheet | Runs of 8+ digits masked to the last 4 before they leave the server | `lib/hub.js` | partial (pattern-based) |
 | Hub data left on a device | Service worker caches the app shell only and skips `/api/*`; API answers `Cache-Control: private, no-store` | `public/sw.js`, `lib/http.js` | in place |
 | Search engines indexing the page | `X-Robots-Tag: noindex, nofollow` and robots meta | `vercel.json`, `public/index.html` | in place |
 | Clickjacking | `X-Frame-Options: DENY`; also `nosniff` and `Referrer-Policy: no-referrer` | `vercel.json` | in place |
 | Writes to the Sheet | Read-only OAuth scope; no write code path | `lib/sheets.js` | in place |
-| Internal details in error answers | Short error codes to the page; details in function logs | `api/hub.js`, `api/login.js` | partial |
+| Internal details in error answers | Fixed short error codes to the page (`wrong`, `busy`, `unavailable`, `upstream`); details only in function logs | `api/hub.js`, `api/login.js` | in place |
 | Service account key committed | Key only in Vercel; `.gitignore` covers `.env*`, `*.json.key`, `service-account*.json` | `.gitignore` | in place |
 | Secret scan in CI | ModsPack security gate (advisory, does not block merges) | `.github/workflows/modspack.yml` | partial |
 | Compromised action or package | Actions pinned to commit SHAs, `permissions: {}` then `contents: read`, `persist-credentials: false`; ModsPack pinned to 2.0.0; no runtime npm dependencies | `.github/workflows/modspack.yml`, `package.json` | partial (no Dependabot) |
 
 ## Secrets and configuration
 
-- Vercel environment variables: `HUB_PASSCODE`, `GOOGLE_SERVICE_ACCOUNT_JSON`, `SHEET_ID`. Never in the repo.
+- Vercel environment variables: `HUB_PASSCODE`, `HUB_SESSION_SECRET` (optional, 32+ characters), `GOOGLE_SERVICE_ACCOUNT_JSON`, `SHEET_ID`. Never in the repo.
 - Local preview reads the same names from the shell (`npm run dev`); `.env` files are git-ignored.
 - No GitHub Actions secrets are used.
 
@@ -83,3 +84,4 @@ There is no root `SECURITY.md` yet. Report a vulnerability privately through Git
 ## Review log
 
 - 2026-12-26: first version, written from the code at 3bfdd61.
+- 2026-12-28: sign-in hardening: wrong-try limits, optional separate session secret, generic error codes, CSP and Permissions-Policy.

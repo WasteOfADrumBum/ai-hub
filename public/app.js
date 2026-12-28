@@ -147,7 +147,7 @@ async function load() {
     const res = await fetch('/api/hub', { credentials: 'same-origin', cache: 'no-store' });
     if (res.status === 401) { show('signin'); $('#passcode').focus(); return; }
     const body = await res.json();
-    if (!res.ok) throw new Error(body.error || `Request failed (${res.status})`);
+    if (!res.ok) throw new Error(res.status === 502 ? 'the Sheet could not be read' : `request failed (${res.status})`);
     state.data = body;
     showError('');
     show('hub');
@@ -176,7 +176,9 @@ $('#signin-form').addEventListener('submit', async (e) => {
     return;
   }
   if (res.ok) { $('#passcode').value = ''; load(); return; }
-  errEl.textContent = res.status === 401 ? 'That passcode is not right.' : 'Sign-in is not available right now.';
+  errEl.textContent = res.status === 401 ? 'That passcode is not right.'
+    : res.status === 429 ? 'Too many wrong tries. Wait a few minutes, then try again.'
+    : 'Sign-in is not available right now.';
   errEl.hidden = false;
 });
 
