@@ -1,19 +1,19 @@
 {
   "stateVersion": 1,
-  "revision": 2,
-  "checkpointId": "provenance-2026-12-28",
+  "revision": 3,
+  "checkpointId": "prevention-2026-12-30",
   "projectId": "ai-hub",
   "repository": "https://github.com/WasteOfADrumBum/ai-hub",
   "hub": "https://github.com/WasteOfADrumBum/one-small-engineering",
   "recorded": {
-    "branch": "main",
-    "commit": "5d99b1484bd39850443bc8ecb7db7435b704a2f4",
-    "recordedAt": "2026-12-28T17:36:37Z"
+    "branch": "claude/prevention",
+    "commit": "2730d8664e3588c73208a0aee38faae30ee16533",
+    "recordedAt": "2026-12-30T18:14:56Z"
   },
   "development": {
     "milestone": "AI Hub v1 live (read-only hub, passcode, PWA); not managed by ai-standards",
     "activeTask": null,
-    "workingBranch": "main",
+    "workingBranch": "claude/prevention",
     "activePr": null,
     "lastCompleted": [
       "PR #2 (2026-12-13): sign-in edge cases, keyboard focus and light-mode contrast",
@@ -21,7 +21,8 @@
       "PR #4 (2026-12-19): sign-in button contrast in dark mode",
       "PR #5 (2026-12-26): product, design and threat model docs plus a verify skill",
       "This PR: continuity contract installed and first checkpoint",
-      "PR #8 (2026-12-28): AI provenance adopted: agents sign commits (AI-Agent trailers), fill the PR Provenance section and append .engineering/PROVENANCE.md; advisory Provenance check added"
+      "PR #8 (2026-12-28): AI provenance adopted: agents sign commits (AI-Agent trailers), fill the PR Provenance section and append .engineering/PROVENANCE.md; advisory Provenance check added",
+      "PR #9 (2026-12-30): CodeQL scanning (JavaScript/TypeScript and workflows) (One Small Engineering docs/pr-watch.md)"
     ],
     "inProgress": [],
     "nextAction": "Nothing queued for agents. Open questions in docs/PRODUCT.md wait on Joshua Small."
@@ -43,7 +44,7 @@
       "tool": "Claude Code (Claude Duet)",
       "model": null
     },
-    "checkpointedAt": "2026-12-28T17:36:37Z",
+    "checkpointedAt": "2026-12-30T18:14:56Z",
     "unfinished": [
       "Owner: keep the repository public or make it private (the page itself is meant to be private)",
       "Owner: add a CI workflow that runs npm test on every PR, or not",

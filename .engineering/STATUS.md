@@ -1,4 +1,4 @@
-<!-- generated from .engineering/state.json (revision 2); edit state.json through a checkpoint, not this file -->
+<!-- generated from .engineering/state.json (revision 3); edit state.json through a checkpoint, not this file -->
 
 # ai-hub: development status
 
@@ -6,9 +6,9 @@ All values are **agent-reported**, not independently verified. Check GitHub befo
 
 - Milestone: AI Hub v1 live (read-only hub, passcode, PWA); not managed by ai-standards
 - Active task: none recorded
-- Branch: `main`
-- Recorded commit: `5d99b14` on `main`
-- Last checkpoint: 2026-12-28T17:36:37Z by Claude Code (Claude Duet)
+- Branch: `claude/prevention`
+- Recorded commit: `2730d86` on `claude/prevention`
+- Last checkpoint: 2026-12-30T18:14:56Z by Claude Code (Claude Duet)
 
 ## Next action
 
@@ -22,6 +22,7 @@ Nothing queued for agents. Open questions in docs/PRODUCT.md wait on Joshua Smal
 - PR #5 (2026-12-26): product, design and threat model docs plus a verify skill
 - This PR: continuity contract installed and first checkpoint
 - PR #8 (2026-12-28): AI provenance adopted: agents sign commits (AI-Agent trailers), fill the PR Provenance section and append .engineering/PROVENANCE.md; advisory Provenance check added
+- PR #9 (2026-12-30): CodeQL scanning (JavaScript/TypeScript and workflows) (One Small Engineering docs/pr-watch.md)
 
 ## In progress
 

@@ -7,3 +7,4 @@ Rules: the "AI provenance" section of `AGENTS.md` and `CLAUDE.md` (One Small Eng
 One line per pull request, oldest first: `- <date, UTC> | <#PR or branch> | <agent>: <role> | <why>`.
 
 - 2026-12-28 | #8 | claude-duet: made | adopt AI provenance: agent instructions, PR template, this ledger and an advisory check
+- 2026-12-30 | #9 | claude-duet: made | prevention: CodeQL scanning (JavaScript/TypeScript and workflows)
